@@ -8,6 +8,8 @@ export type Settings = {
   position: Position;
   mode: Mode;
   hidePlain: boolean;
+  wordMode: boolean;
+  passwordGuard: boolean;
   durationMs: number;
   maxKeys: number;
   scale: number;
@@ -17,22 +19,24 @@ export type Settings = {
   autostart: boolean;
   pauseShortcut: string;
   monitor: Monitor;
-  nativeLabels: boolean;
 };
 
 export type DisplayKey = {
   id: string;
   text: string;
+  caption: string | null;
   wide: number;
   held: boolean;
+  compact: boolean;
 };
 
 export type HistoryItem = {
   id: number;
   keys: DisplayKey[];
   count: number;
-  kind: "single" | "combo";
+  kind: "single" | "combo" | "word";
   timestamp: number;
+  word: string | null;
 };
 
 export type OverlayState = {
@@ -54,6 +58,8 @@ export const DEFAULTS: Settings = {
   position: "bottom-left",
   mode: "both",
   hidePlain: false,
+  wordMode: false,
+  passwordGuard: true,
   durationMs: 1500,
   maxKeys: 5,
   scale: 100,
@@ -63,5 +69,4 @@ export const DEFAULTS: Settings = {
   autostart: false,
   pauseShortcut: "Ctrl+Alt+K",
   monitor: "cursor",
-  nativeLabels: false,
 };

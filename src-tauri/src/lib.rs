@@ -1,6 +1,7 @@
 mod commands;
 mod keyboard;
 mod permissions;
+mod privacy;
 mod settings;
 mod shortcut;
 mod state;
@@ -57,6 +58,18 @@ pub fn run() {
                 });
             }
 
+            if let Some(window) = app.get_webview_window("training") {
+                let handle = app.handle().clone();
+                window.on_window_event(move |event| {
+                    if let WindowEvent::CloseRequested { api, .. } = event {
+                        api.prevent_close();
+                        windows::hide_training(&handle);
+                    }
+                });
+            }
+
+            let password_guard = app.state::<Shared>().lock().password_focused.clone();
+            privacy::start_watch(app.handle().clone(), password_guard);
             keyboard::start(app.handle().clone());
             Ok(())
         })
@@ -64,7 +77,8 @@ pub fn run() {
             commands::get_settings,
             commands::set_settings,
             commands::capture_status,
-            commands::open_privacy
+            commands::open_privacy,
+            commands::open_training
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

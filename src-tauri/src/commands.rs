@@ -54,6 +54,11 @@ pub fn open_privacy(pane: String) -> Result<(), String> {
     permissions::open_privacy(&pane)
 }
 
+#[tauri::command]
+pub fn open_training(app: AppHandle) -> Result<(), String> {
+    windows::show_training(&app)
+}
+
 pub fn toggle(app: &AppHandle) -> Result<(), String> {
     let state = app.state::<Shared>();
     let mut next = state.lock().settings.clone();

@@ -1,4 +1,5 @@
-use std::sync::{Mutex, MutexGuard};
+use std::sync::atomic::AtomicBool;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use tauri_plugin_global_shortcut::Shortcut;
 
@@ -10,6 +11,7 @@ pub struct AppState {
     pub settings: Settings,
     pub history: History,
     pub listener_error: Option<String>,
+    pub password_focused: Arc<AtomicBool>,
 }
 
 pub struct Shared(Mutex<AppState>);
@@ -20,6 +22,7 @@ impl Shared {
             settings,
             history: History::default(),
             listener_error: None,
+            password_focused: Arc::new(AtomicBool::new(false)),
         }))
     }
 

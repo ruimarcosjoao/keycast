@@ -25,8 +25,9 @@ mod tests {
         DisplayOpts {
             mode: mode.into(),
             hide_plain: false,
-            native_labels: false,
-            host: Host::Linux,
+            word_mode: false,
+            char: None,
+            host: Host::Mac,
             max_keys: 5,
             duration_ms: 1500,
         }
@@ -35,10 +36,14 @@ mod tests {
     #[test]
     fn meta_uses_mac_glyph_by_default_and_native_label_by_os() {
         let key = describe(Key::MetaLeft);
-        assert_eq!(label(&key, false, Host::Windows), "⌘");
-        assert_eq!(label(&key, true, Host::Windows), "⊞");
-        assert_eq!(label(&key, true, Host::Linux), "Super");
-        assert_eq!(label(&key, true, Host::Mac), "Cmd");
+        assert_eq!(label(&key, Host::Windows), "Win");
+        assert_eq!(label(&key, Host::Linux), "Super");
+        assert_eq!(label(&key, Host::Mac), "⌘");
+        assert_eq!(key.caption, Some("command"));
+        assert_eq!(describe(Key::Return).caption, Some("return"));
+        assert_eq!(describe(Key::Space).caption, None);
+        assert!(describe(Key::UpArrow).compact);
+        assert!(!describe(Key::Return).compact);
     }
 
     #[test]
@@ -146,6 +151,40 @@ mod tests {
         apply(&mut history, Press::Up(Key::KeyA), 5_010, &o);
         apply(&mut history, Press::Down(Key::KeyC), 7_000, &o);
         assert_eq!(history.items[0].keys[0].text, "B");
+    }
+
+    #[test]
+    fn fast_typing_forms_words_when_enabled() {
+        let mut history = History::default();
+        let mut o = opts("both");
+        o.word_mode = true;
+        for (index, (key, ch)) in [(Key::KeyK, "k"), (Key::KeyE, "e"), (Key::KeyY, "y")]
+            .into_iter()
+            .enumerate()
+        {
+            let at = index as u64 * 50;
+            o.char = Some(ch.into());
+            apply(&mut history, Press::Down(key), at, &o);
+            apply(&mut history, Press::Up(key), at + 10, &o);
+        }
+        assert_eq!(history.items.len(), 1);
+        assert_eq!(history.items[0].kind, "word");
+        assert_eq!(history.items[0].word.as_deref(), Some("key"));
+
+        o.char = Some("a".into());
+        apply(&mut history, Press::Down(Key::KeyA), 1_000, &o);
+        assert_eq!(history.items.len(), 2);
+        assert_eq!(history.items[1].word.as_deref(), Some("a"));
+    }
+
+    #[test]
+    fn words_are_off_by_default() {
+        let mut history = History::default();
+        let mut o = opts("both");
+        o.char = Some("a".into());
+        apply(&mut history, Press::Down(Key::KeyA), 0, &o);
+        assert_eq!(history.items[0].kind, "single");
+        assert!(history.items[0].word.is_none());
     }
 
     #[test]

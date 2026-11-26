@@ -6,6 +6,9 @@ Mostra as teclas que estás a premir num overlay no ecrã, ao estilo dos visuali
 - Bandeja do sistema com pausa, posição, modo, definições, arranque automático e saída.
 - Keycaps ao estilo do teclado Mac, com glifos ⌘ ⌥ ⌃ ⇧ e teclas largas proporcionais.
 - Modos de teclas individuais, só combinações ou ambos.
+- Modo de palavras: escrita rápida aparece como a palavra, não como letras soltas.
+- Etiquetas adaptadas ao sistema: ⌘/option no macOS, Win/Alt no Windows, Super/Alt no Linux.
+- Treino de escrita com teclado virtual, cronómetro de 60 segundos, PPM, precisão e resumo.
 - Agrupamento de repetições (`A ×3`), histórico limitado e desaparecimento com fade.
 - Tema claro, escuro ou automático, escala, opacidade e margem configuráveis.
 - Funciona em macOS, Windows e Linux (X11).
@@ -45,12 +48,13 @@ O workflow em `.github/workflows/build.yml` compila para macOS, Windows e Linux 
 
 ## Como usar
 
-A aplicação arranca na bandeja. O overlay aparece no canto inferior esquerdo do monitor escolhido.
+A aplicação arranca na bandeja. O overlay aparece no canto inferior esquerdo do monitor escolhido. As teclas fluem numa única linha, da esquerda para a direita, para acompanhar palavras; quando o limite de itens é atingido, as mais antigas saem.
 
 - **Pausar/retomar:** item da bandeja ou atalho global `Ctrl+Alt+K` (configurável).
 - **Posição:** canto inferior esquerdo ou direito.
 - **Modo:** teclas individuais, só combinações, ou ambos.
 - **Definições:** abre uma janela com todas as opções, persistidas em `settings.json` pelo `tauri-plugin-store`.
+- **Treinar escrita:** abre uma janela com um texto, teclado virtual, cronómetro de 60 segundos e resumo de PPM/precisão. O cronómetro começa na primeira tecla e a tecla esperada fica destacada.
 
 O overlay posiciona-se no monitor onde está o cursor, ou no monitor principal, conforme a definição. A margem é aplicada em píxeis lógicos e escala com o HiDPI.
 
@@ -63,7 +67,7 @@ O `rdev` lê o teclado através de um event tap do sistema. São necessárias du
 1. **Acessibilidade** — para observar eventos de teclado.
 2. **Monitorização de Entrada** — para receber eventos de outras aplicações.
 
-Sem elas, a janela de definições mostra um aviso com um botão que abre o painel certo. Depois de autorizar, reinicia o KeyCast. A aplicação usa `ActivationPolicy::Accessory`, por isso não aparece no Dock; vive na bandeja.
+A permissão de Acessibilidade é também a usada para detectar campos de password. Sem elas, a janela de definições mostra um aviso com um botão que abre o painel certo. Depois de autorizar, reinicia o KeyCast. A aplicação usa `ActivationPolicy::Accessory`, por isso não aparece no Dock; vive na bandeja.
 
 O listener corre numa thread própria e não bloqueia a thread principal.
 
@@ -72,6 +76,8 @@ O listener corre numa thread própria e não bloqueia a thread principal.
 A captura global do `rdev` só funciona em **X11**. Em **Wayland**, os eventos de teclado não são expostos às aplicações e o overlay não recebe nada. O KeyCast detecta `XDG_SESSION_TYPE=wayland` e mostra um aviso nas definições.
 
 A transparência do overlay depende de um compositor gráfico em X11; sem compositor, algumas sessões desenham o fundo da janela em vez de o deixar transparente.
+
+A detecção de campos de password usa AT-SPI. Se o bus de acessibilidade não estiver a correr ou a aplicação não expuser o campo, a proteção não actua.
 
 Alternativas:
 
@@ -88,13 +94,15 @@ Depois de alterar o grupo, sai e volta a entrar na sessão. O acesso a `/dev/inp
 
 Aplicações executadas com privilégios elevados (por exemplo, alguns instaladores ou consolas de administrador) podem não ser capturadas se o KeyCast estiver a correr como utilizador normal. Para as capturar, inicia o KeyCast como administrador.
 
+A detecção de campos de password usa UI Automation; aplicações que não exponham o campo não são detectadas.
+
 ## Privacidade
 
 O KeyCast **nunca guarda nem envia as teclas premidas**. Os eventos ficam apenas em memória, o suficiente para desenhar o overlay, e são descartados quando expiram. Não há histórico em disco, telemetria, rede ou logs de teclas.
 
 As definições guardadas são apenas preferências visuais e de comportamento (posição, modo, duração, escala, atalho, etc.).
 
-**Campos de password:** não é possível detectar de forma fiável quando o foco está num campo de password. Pausa a captura com o atalho antes de escrever dados sensíveis. O aviso também está nas definições.
+**Campos de password:** o KeyCast tenta detectar o campo focado através das APIs de acessibilidade do sistema (AX no macOS, UI Automation no Windows, AT-SPI no Linux). Quando detecta um campo de password, limpa o overlay e suspende a exibição enquanto o foco lá estiver. A detecção é best-effort: aplicações que não exponham o campo (algumas Electron, terminais, apps com acessibilidade desligada) não são detectadas. Nesses casos, usa o atalho de pausa. O aviso também está nas definições.
 
 ## Testes
 

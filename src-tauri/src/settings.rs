@@ -59,6 +59,8 @@ pub struct Settings {
     pub position: Position,
     pub mode: Mode,
     pub hide_plain: bool,
+    pub word_mode: bool,
+    pub password_guard: bool,
     pub duration_ms: u64,
     pub max_keys: usize,
     pub scale: u32,
@@ -68,7 +70,6 @@ pub struct Settings {
     pub autostart: bool,
     pub pause_shortcut: String,
     pub monitor: Monitor,
-    pub native_labels: bool,
 }
 
 impl Default for Settings {
@@ -78,6 +79,8 @@ impl Default for Settings {
             position: Position::BottomLeft,
             mode: Mode::Both,
             hide_plain: false,
+            word_mode: false,
+            password_guard: true,
             duration_ms: 1500,
             max_keys: 5,
             scale: 100,
@@ -87,7 +90,6 @@ impl Default for Settings {
             autostart: false,
             pause_shortcut: DEFAULT_SHORTCUT.into(),
             monitor: Monitor::Cursor,
-            native_labels: false,
         }
     }
 }
@@ -108,7 +110,8 @@ impl Settings {
         DisplayOpts {
             mode: self.mode.as_str().into(),
             hide_plain: self.hide_plain,
-            native_labels: self.native_labels,
+            word_mode: self.word_mode,
+            char: None,
             host: current_host(),
             max_keys: self.max_keys,
             duration_ms: self.duration_ms,
@@ -153,6 +156,7 @@ mod tests {
             ..Settings::default()
         };
         settings.sanitize();
+        assert!(settings.password_guard);
         assert_eq!(settings.duration_ms, 300);
         assert_eq!(settings.max_keys, 1);
         assert_eq!(settings.scale, 160);

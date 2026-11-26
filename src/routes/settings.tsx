@@ -180,15 +180,6 @@ function SettingsPage() {
               />
             </label>
 
-            <label className="row">
-              <span className="label">{t.settings.nativeLabels}</span>
-              <input
-                type="checkbox"
-                className="checkbox"
-                checked={draft.nativeLabels}
-                onChange={(event) => set("nativeLabels", event.target.checked)}
-              />
-            </label>
           </section>
 
           <section className="space-y-4">
@@ -241,6 +232,19 @@ function SettingsPage() {
               />
             </label>
 
+            <div>
+              <label className="row">
+                <span className="label">{t.settings.wordMode}</span>
+                <input
+                  type="checkbox"
+                  className="checkbox"
+                  checked={draft.wordMode}
+                  onChange={(event) => set("wordMode", event.target.checked)}
+                />
+              </label>
+              <span className="hint">{t.settings.wordModeHint}</span>
+            </div>
+
             <label className="block">
               <span className="label">{t.settings.pauseShortcut}</span>
               <input
@@ -289,8 +293,26 @@ function SettingsPage() {
           </div>
         </form>
 
+        <section className="mt-8 space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+          <h2 className="section-title">{t.training.section}</h2>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">{t.training.subtitle}</p>
+          <button type="button" className="btn" onClick={() => void invoke("open_training")}>
+            {t.training.open}
+          </button>
+        </section>
+
         <section className="mt-8 space-y-3 border-t border-neutral-200 pt-5 text-sm dark:border-neutral-800">
           <h2 className="section-title">{t.settings.privacy}</h2>
+          <label className="row">
+            <span className="label">{t.settings.passwordGuard}</span>
+            <input
+              type="checkbox"
+              className="checkbox"
+              checked={draft.passwordGuard}
+              onChange={(event) => set("passwordGuard", event.target.checked)}
+            />
+          </label>
+          <p className="hint">{t.settings.passwordGuardHint}</p>
           <p className="text-neutral-600 dark:text-neutral-400">{t.settings.privacyBody}</p>
           <div className="notice">
             <strong>{t.settings.passwordTitle}</strong>

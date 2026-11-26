@@ -9,11 +9,14 @@ use super::mapping::{Host, KeyInfo, Mod, describe, label};
 pub struct DisplayOpts {
     pub mode: String,
     pub hide_plain: bool,
-    pub native_labels: bool,
+    pub word_mode: bool,
+    pub char: Option<String>,
     pub host: Host,
     pub max_keys: usize,
     pub duration_ms: u64,
 }
+
+const WORD_GAP_MS: u64 = 400;
 
 pub enum Press {
     Down(Key),
@@ -25,8 +28,10 @@ pub enum Press {
 pub struct DisplayKey {
     pub id: String,
     pub text: String,
+    pub caption: Option<String>,
     pub wide: u8,
     pub held: bool,
+    pub compact: bool,
 }
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
@@ -37,6 +42,7 @@ pub struct HistoryItem {
     pub count: u32,
     pub kind: String,
     pub timestamp: u64,
+    pub word: Option<String>,
     #[serde(skip)]
     identity: String,
 }
@@ -106,6 +112,18 @@ impl History {
         if info.modifier.is_some() && opts.mode != "keys" {
             return;
         }
+        if opts.word_mode && opts.mode != "combos" && info.text && !self.non_shift_modifier() {
+            for modifier in self.active_modifiers() {
+                if let Some(kind) = modifier.modifier {
+                    self.used.insert(kind);
+                }
+            }
+            self.push_word(word_char(&info, self.mod_down(Mod::Shift), opts), now, opts);
+            return;
+        }
+        if opts.word_mode && key == Key::Space {
+            return;
+        }
         self.push_current(key, now, opts);
     }
 
@@ -168,6 +186,29 @@ impl History {
         );
     }
 
+    fn push_word(&mut self, text: String, now: u64, opts: &DisplayOpts) {
+        if let Some(item) = self.items.last_mut() {
+            if item.kind == "word" && now.saturating_sub(item.timestamp) <= WORD_GAP_MS {
+                if let Some(word) = item.word.as_mut() {
+                    word.push_str(&text);
+                }
+                item.timestamp = now;
+                return;
+            }
+        }
+        self.next_id += 1;
+        self.items.push(HistoryItem {
+            id: self.next_id,
+            keys: Vec::new(),
+            count: 1,
+            kind: "word".into(),
+            timestamp: now,
+            word: Some(text),
+            identity: String::new(),
+        });
+        self.trim(opts.max_keys);
+    }
+
     fn upsert(
         &mut self,
         identity: String,
@@ -191,6 +232,7 @@ impl History {
             count: 1,
             kind: kind.to_string(),
             timestamp: now,
+            word: None,
             identity,
         });
         self.trim(opts.max_keys);
@@ -256,6 +298,15 @@ impl History {
         }
     }
 
+    fn non_shift_modifier(&self) -> bool {
+        self.mods.ctrl_l
+            || self.mods.ctrl_r
+            || self.mods.alt
+            || self.mods.alt_gr
+            || self.mods.meta_l
+            || self.mods.meta_r
+    }
+
     fn mod_down(&self, kind: Mod) -> bool {
         match kind {
             Mod::Ctrl => self.mods.ctrl_l || self.mods.ctrl_r,
@@ -295,11 +346,30 @@ impl History {
     }
 }
 
+fn word_char(info: &KeyInfo, shift: bool, opts: &DisplayOpts) -> String {
+    if let Some(input) = opts.char.as_deref() {
+        if !input.is_empty() && !input.chars().any(char::is_control) {
+            return input.to_string();
+        }
+    }
+    if shift {
+        info.glyph.to_string()
+    } else {
+        info.glyph.to_lowercase()
+    }
+}
+
 fn display_of(info: &KeyInfo, held: bool, opts: &DisplayOpts) -> DisplayKey {
     DisplayKey {
         id: info.id.to_string(),
-        text: label(info, opts.native_labels, opts.host),
+        text: label(info, opts.host),
+        caption: if opts.host == Host::Mac {
+            info.caption.map(str::to_string)
+        } else {
+            None
+        },
         wide: info.wide,
         held,
+        compact: info.compact,
     }
 }

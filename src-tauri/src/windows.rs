@@ -28,6 +28,24 @@ pub fn show_settings(app: &AppHandle) -> Result<(), String> {
     window.set_focus().map_err(|error| error.to_string())
 }
 
+pub fn show_training(app: &AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+    let window = app
+        .get_webview_window("training")
+        .ok_or_else(|| "training-window-missing".to_string())?;
+    window.show().map_err(|error| error.to_string())?;
+    window.set_focus().map_err(|error| error.to_string())
+}
+
+pub fn hide_training(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("training") {
+        let _ = window.hide();
+    }
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+}
+
 pub fn hide_settings(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("settings") {
         let _ = window.hide();
@@ -59,8 +77,9 @@ pub fn place_overlay(app: &AppHandle, settings: &Settings) {
     };
     let scale = monitor.scale_factor();
     let margin = (settings.margin as f64 * scale).round() as i32;
-    let size = monitor.size();
-    let origin = monitor.position();
+    let area = monitor.work_area();
+    let size = area.size;
+    let origin = area.position;
     let width = (OVERLAY_WIDTH * scale).round() as u32;
     let height = (OVERLAY_HEIGHT * scale).round() as u32;
     let x = match settings.position {

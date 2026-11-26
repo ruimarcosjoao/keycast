@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use rdev::EventType;
@@ -22,6 +23,7 @@ pub fn start(app: AppHandle) {
         .spawn(move || {
             let listen_app = listener_app.clone();
             let result = rdev::listen(move |event| {
+                let name = event.name.clone();
                 let press = match event.event_type {
                     EventType::KeyPress(key) => Press::Down(key),
                     EventType::KeyRelease(key) => Press::Up(key),
@@ -30,9 +32,12 @@ pub fn start(app: AppHandle) {
                 let shared = listen_app.state::<Shared>();
                 let mut inner = shared.lock();
                 let enabled = inner.settings.enabled;
-                let opts = inner.settings.display_opts();
+                let in_password =
+                    inner.settings.password_guard && inner.password_focused.load(Ordering::Relaxed);
+                let mut opts = inner.settings.display_opts();
+                opts.char = name;
                 apply(&mut inner.history, press, now_ms(), &opts);
-                if !enabled {
+                if !enabled || in_password {
                     inner.history.clear();
                     return;
                 }
