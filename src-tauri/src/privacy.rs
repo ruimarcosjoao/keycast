@@ -101,8 +101,6 @@ fn query_password() -> bool {
             attribute: CFStringRef,
             value: *mut CFTypeRef,
         ) -> i32;
-        static kAXFocusedUIElementAttribute: CFStringRef;
-        static kAXSubroleAttribute: CFStringRef;
     }
 
     #[link(name = "CoreFoundation", kind = "framework")]
@@ -111,19 +109,28 @@ fn query_password() -> bool {
     }
 
     unsafe {
+        let focused_attribute = CFString::from_static_string("AXFocusedUIElement");
+        let subrole_attribute = CFString::from_static_string("AXSubrole");
         let system = AXUIElementCreateSystemWide();
         if system.is_null() {
             return false;
         }
         let mut focused: CFTypeRef = std::ptr::null();
-        let status =
-            AXUIElementCopyAttributeValue(system, kAXFocusedUIElementAttribute, &mut focused);
+        let status = AXUIElementCopyAttributeValue(
+            system,
+            focused_attribute.as_concrete_TypeRef(),
+            &mut focused,
+        );
         CFRelease(system);
         if status != 0 || focused.is_null() {
             return false;
         }
         let mut subrole: CFTypeRef = std::ptr::null();
-        let status = AXUIElementCopyAttributeValue(focused, kAXSubroleAttribute, &mut subrole);
+        let status = AXUIElementCopyAttributeValue(
+            focused,
+            subrole_attribute.as_concrete_TypeRef(),
+            &mut subrole,
+        );
         CFRelease(focused);
         if status != 0 || subrole.is_null() {
             return false;
