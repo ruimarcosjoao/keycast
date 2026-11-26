@@ -31,8 +31,8 @@ pub fn start_watch(app: AppHandle, guard: Arc<AtomicBool>) {
                 return;
             };
             runtime.block_on(async move {
-                use atspi::connection::AccessibilityConnection;
                 use atspi::events::object::StateChangedEvent;
+                use atspi_connection::AccessibilityConnection;
                 use atspi::proxy::accessible::ObjectRefExt;
                 use atspi::{Role, State};
                 use futures_lite::StreamExt;
