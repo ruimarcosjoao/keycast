@@ -197,7 +197,7 @@ function TrainingPage() {
           </div>
         )}
 
-        <p className="training-text">
+        <p className="training-text max-w-6xl">
           {text.split("").map((char, position) => {
             const classes = ["training-char"];
             if (position < index) classes.push("done");

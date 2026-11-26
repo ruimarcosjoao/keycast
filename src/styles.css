@@ -46,7 +46,8 @@ body {
   display: flex;
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 100%;
+  max-width: 72rem;
+  max-width: min(100%, 72rem);
   transform: scale(var(--scale, 1));
   transform-origin: bottom left;
   transition: transform 160ms var(--ease-out);
@@ -63,8 +64,8 @@ body {
   align-items: flex-end;
   justify-content: flex-start;
   gap: 8px;
-  max-width: 100%;
-  max-width: calc(100% / var(--scale, 1));
+  max-width: 72rem;
+  max-width: min(72rem, calc(100% / var(--scale, 1)));
   padding: 12px;
   border-radius: 16px;
   background: rgba(0, 0, 0, 0.4);
@@ -616,10 +617,13 @@ body {
 }
 
 .training-text {
+  max-width: 72rem;
   margin: 26px 0 8px;
   font-size: 26px;
   line-height: 1.75;
   letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   user-select: none;
 }
 
