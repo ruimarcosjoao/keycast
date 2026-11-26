@@ -54,7 +54,7 @@ A aplicação arranca na bandeja. O overlay aparece no canto inferior esquerdo d
 - **Posição:** canto inferior esquerdo ou direito.
 - **Modo:** teclas individuais, só combinações, ou ambos.
 - **Definições:** abre uma janela com todas as opções, persistidas em `settings.json` pelo `tauri-plugin-store`.
-- **Treinar escrita:** abre uma janela com um texto, teclado virtual, cronómetro de 60 segundos e resumo de PPM/precisão. O cronómetro começa na primeira tecla e a tecla esperada fica destacada.
+- **Treinar escrita:** abre uma janela com um texto, teclado virtual, cronómetro de 60 segundos e resumo de PPM/precisão. O cronómetro começa na primeira tecla e a tecla esperada fica destacada. Em **Mudar texto** podes colar o teu próprio texto; as quebras de linha são convertidas em espaços.
 
 O overlay posiciona-se no monitor onde está o cursor, ou no monitor principal, conforme a definição. A margem é aplicada em píxeis lógicos e escala com o HiDPI.
 

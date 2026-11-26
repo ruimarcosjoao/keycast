@@ -21,6 +21,9 @@ function TrainingPage() {
   useTheme(settings.theme);
 
   const [platform, setPlatform] = useState<CaptureStatus["platform"]>("linux");
+  const [text, setText] = useState(TRAINING_TEXT);
+  const [draft, setDraft] = useState(TRAINING_TEXT);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [errors, setErrors] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -54,6 +57,8 @@ function TrainingPage() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "TEXTAREA" || target.tagName === "INPUT")) return;
       setPressed((previous) => {
         const next = new Set(previous);
         next.add(event.code);
@@ -71,7 +76,7 @@ function TrainingPage() {
 
       const started = startedAt ?? Date.now();
       if (startedAt === null) setStartedAt(started);
-      const expected = TRAINING_TEXT[index];
+      const expected = text[index];
       const typed = event.key;
       const matches =
         typed === expected ||
@@ -81,7 +86,7 @@ function TrainingPage() {
         const next = index + 1;
         setIndex(next);
         setWrong(false);
-        if (next >= TRAINING_TEXT.length) {
+        if (next >= text.length) {
           setElapsed(started ? Date.now() - started : 0);
           setFinished(true);
           setCompleted(true);
@@ -108,10 +113,10 @@ function TrainingPage() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [finished, index, startedAt]);
+  }, [finished, index, startedAt, text]);
 
   const stats = computeStats(index, errors, elapsed);
-  const expectedCode = finished ? null : charToCode(TRAINING_TEXT[index]);
+  const expectedCode = finished ? null : charToCode(text[index]);
 
   const restart = () => {
     setIndex(0);
@@ -124,6 +129,18 @@ function TrainingPage() {
     setPressed(new Set());
   };
 
+  const openEditor = () => {
+    setDraft(text);
+    setEditorOpen(true);
+  };
+
+  const applyText = () => {
+    const normalized = draft.replace(/\s+/g, " ").trim();
+    setText(normalized || TRAINING_TEXT);
+    setEditorOpen(false);
+    restart();
+  };
+
   return (
     <main className="training-page h-screen overflow-y-auto">
       <div className="mx-auto max-w-6xl">
@@ -131,6 +148,14 @@ function TrainingPage() {
           <div>
             <h1 className="training-title">{t.training.title}</h1>
             <p className="training-subtitle">{t.training.subtitle}</p>
+            <div className="training-actions">
+              <button type="button" className="btn" onClick={openEditor}>
+                {t.training.changeText}
+              </button>
+              <button type="button" className="btn" onClick={restart}>
+                {t.training.restart}
+              </button>
+            </div>
           </div>
           <div className="training-stats">
             <span>
@@ -149,14 +174,31 @@ function TrainingPage() {
               <strong>{errors}</strong>
               {t.training.errors}
             </span>
-            <button type="button" className="btn" onClick={restart}>
-              {t.training.restart}
-            </button>
           </div>
         </header>
 
+        {editorOpen && (
+          <div className="training-editor">
+            <textarea
+              autoFocus
+              value={draft}
+              aria-label={t.training.textLabel}
+              placeholder={t.training.textPlaceholder}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+            <div className="training-editor-actions">
+              <button type="button" className="btn btn-primary" onClick={applyText}>
+                {t.training.useText}
+              </button>
+              <button type="button" className="btn" onClick={() => setEditorOpen(false)}>
+                {t.training.cancel}
+              </button>
+            </div>
+          </div>
+        )}
+
         <p className="training-text">
-          {TRAINING_TEXT.split("").map((char, position) => {
+          {text.split("").map((char, position) => {
             const classes = ["training-char"];
             if (position < index) classes.push("done");
             else if (position === index && !finished) classes.push("current");

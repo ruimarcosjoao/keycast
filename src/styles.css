@@ -43,7 +43,10 @@ body {
 }
 
 .stage {
-  display: inline-flex;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   transform: scale(var(--scale, 1));
   transform-origin: bottom left;
   transition: transform 160ms var(--ease-out);
@@ -56,9 +59,12 @@ body {
 .cluster {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: flex-end;
+  justify-content: flex-start;
   gap: 8px;
   max-width: 100%;
+  max-width: calc(100% / var(--scale, 1));
   padding: 12px;
   border-radius: 16px;
   background: rgba(0, 0, 0, 0.4);
@@ -72,6 +78,10 @@ body {
   background: rgba(250, 251, 253, 0.72);
   border-color: rgba(0, 0, 0, 0.06);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+}
+
+.dock.right .cluster {
+  justify-content: flex-end;
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -216,7 +226,7 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 56px;
-  max-width: 34rem;
+  max-width: 100%;
   padding: 0 18px;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -224,10 +234,11 @@ body {
   color: rgba(255, 255, 255, 0.92);
   font-size: 22px;
   font-weight: 500;
+  line-height: 1.25;
   letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6);
 }
 
@@ -698,10 +709,52 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   margin-top: 22px;
+  overflow-x: auto;
+  padding-bottom: 6px;
 }
 
 .keyboard-row {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.training-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.training-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.training-editor textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #3a3f4a;
+  background: #14161b;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.light .training-editor textarea {
+  border-color: #d4d8df;
+  background: #ffffff;
+}
+
+.training-editor-actions {
   display: flex;
   gap: 8px;
 }
