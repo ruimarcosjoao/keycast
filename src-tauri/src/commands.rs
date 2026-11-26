@@ -2,7 +2,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
 
-use crate::keyboard::{History, OverlayPayload};
+use crate::keyboard::OverlayPayload;
 use crate::permissions;
 use crate::settings::{self, Settings};
 use crate::state::Shared;
@@ -82,7 +82,7 @@ pub fn apply_settings(app: &AppHandle, next: Settings, persist: bool) -> Result<
         let mut inner = state.lock();
         inner.settings = next.clone();
         if !next.enabled {
-            inner.history = History::default();
+            inner.history.clear();
         }
     }
 

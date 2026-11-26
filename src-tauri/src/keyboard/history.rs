@@ -72,6 +72,13 @@ pub fn apply(history: &mut History, press: Press, now: u64, opts: &DisplayOpts) 
 }
 
 impl History {
+    pub fn clear(&mut self) {
+        self.items.clear();
+        self.mods = Mods::default();
+        self.down.clear();
+        self.used.clear();
+    }
+
     pub fn pending_held(&self, opts: &DisplayOpts) -> Vec<DisplayKey> {
         let shown: HashSet<_> = self
             .items

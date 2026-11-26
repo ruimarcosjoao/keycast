@@ -7,7 +7,7 @@ use crate::permissions;
 use crate::state::Shared;
 use crate::windows;
 
-use super::{History, OverlayPayload, Press, apply};
+use super::{OverlayPayload, Press, apply};
 
 pub fn start(app: AppHandle) {
     if permissions::wayland() {
@@ -33,7 +33,7 @@ pub fn start(app: AppHandle) {
                 let opts = inner.settings.display_opts();
                 apply(&mut inner.history, press, now_ms(), &opts);
                 if !enabled {
-                    inner.history = History::default();
+                    inner.history.clear();
                     return;
                 }
                 let settings = inner.settings.clone();

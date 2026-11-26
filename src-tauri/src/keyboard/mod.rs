@@ -149,6 +149,18 @@ mod tests {
     }
 
     #[test]
+    fn clearing_keeps_ids_unique() {
+        let mut history = History::default();
+        let o = opts("keys");
+        apply(&mut history, Press::Down(Key::KeyA), 0, &o);
+        let first = history.items[0].id;
+        history.clear();
+        assert!(history.items.is_empty());
+        apply(&mut history, Press::Down(Key::KeyB), 10, &o);
+        assert!(history.items[0].id > first);
+    }
+
+    #[test]
     fn held_modifiers_are_surfaced_until_a_combo_absorbs_them() {
         let mut history = History::default();
         let both = opts("both");
