@@ -16,7 +16,7 @@
         "url": "index.html#/overlay",
         "title": "KeyCast",
         "width": 1200,
-        "height": 320,
+        "height": 480,
         "transparent": true,
         "decorations": false,
         "alwaysOnTop": true,

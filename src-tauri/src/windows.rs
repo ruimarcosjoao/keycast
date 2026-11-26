@@ -3,7 +3,7 @@ use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize};
 use crate::settings::{Monitor, Position, Settings};
 
 pub const OVERLAY_WIDTH: f64 = 1200.0;
-pub const OVERLAY_HEIGHT: f64 = 320.0;
+pub const OVERLAY_HEIGHT: f64 = 480.0;
 
 pub fn prepare_overlay(app: &AppHandle) {
     let Some(window) = app.get_webview_window("overlay") else {
