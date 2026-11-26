@@ -79,7 +79,7 @@ impl Default for Settings {
             position: Position::BottomLeft,
             mode: Mode::Both,
             hide_plain: false,
-            word_mode: false,
+            word_mode: true,
             password_guard: true,
             duration_ms: 1500,
             max_keys: 5,
@@ -172,5 +172,13 @@ mod tests {
         assert_eq!(settings, parsed);
         assert!(json.contains("\"position\":\"bottom-left\""));
         assert!(json.contains("\"pauseShortcut\":\"Ctrl+Alt+K\""));
+    }
+
+    #[test]
+    fn settings_saved_before_word_mode_enable_it() {
+        let old = r#"{"enabled":true,"mode":"combos","durationMs":1500}"#;
+        let settings: Settings = serde_json::from_str(old).unwrap();
+        assert!(settings.word_mode);
+        assert!(settings.password_guard);
     }
 }

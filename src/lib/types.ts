@@ -58,7 +58,7 @@ export const DEFAULTS: Settings = {
   position: "bottom-left",
   mode: "both",
   hidePlain: false,
-  wordMode: false,
+  wordMode: true,
   passwordGuard: true,
   durationMs: 1500,
   maxKeys: 5,

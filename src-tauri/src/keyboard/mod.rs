@@ -178,13 +178,43 @@ mod tests {
     }
 
     #[test]
-    fn words_are_off_by_default() {
+    fn words_are_off_when_the_option_is_off() {
         let mut history = History::default();
         let mut o = opts("both");
         o.char = Some("a".into());
         apply(&mut history, Press::Down(Key::KeyA), 0, &o);
         assert_eq!(history.items[0].kind, "single");
         assert!(history.items[0].word.is_none());
+    }
+
+    #[test]
+    fn word_mode_shows_words_even_in_combos_mode() {
+        let mut history = History::default();
+        let mut o = opts("combos");
+        o.word_mode = true;
+        o.char = Some("a".into());
+        apply(&mut history, Press::Down(Key::KeyA), 0, &o);
+        assert_eq!(history.items.len(), 1);
+        assert_eq!(history.items[0].kind, "word");
+        assert_eq!(history.items[0].word.as_deref(), Some("a"));
+    }
+
+    #[test]
+    fn space_breaks_the_word_in_word_mode() {
+        let mut history = History::default();
+        let mut o = opts("both");
+        o.word_mode = true;
+        o.char = Some("a".into());
+        apply(&mut history, Press::Down(Key::KeyA), 0, &o);
+        apply(&mut history, Press::Up(Key::KeyA), 10, &o);
+        o.char = None;
+        apply(&mut history, Press::Down(Key::Space), 50, &o);
+        apply(&mut history, Press::Up(Key::Space), 60, &o);
+        o.char = Some("b".into());
+        apply(&mut history, Press::Down(Key::KeyB), 100, &o);
+        assert_eq!(history.items.len(), 2);
+        assert_eq!(history.items[0].word.as_deref(), Some("a"));
+        assert_eq!(history.items[1].word.as_deref(), Some("b"));
     }
 
     #[test]

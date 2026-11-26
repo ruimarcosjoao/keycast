@@ -65,6 +65,7 @@ pub struct History {
     mods: Mods,
     down: HashSet<Key>,
     used: HashSet<Mod>,
+    word_open: bool,
     next_id: u64,
 }
 
@@ -83,6 +84,7 @@ impl History {
         self.mods = Mods::default();
         self.down.clear();
         self.used.clear();
+        self.word_open = false;
     }
 
     pub fn pending_held(&self, opts: &DisplayOpts) -> Vec<DisplayKey> {
@@ -112,7 +114,7 @@ impl History {
         if info.modifier.is_some() && opts.mode != "keys" {
             return;
         }
-        if opts.word_mode && opts.mode != "combos" && info.text && !self.non_shift_modifier() {
+        if opts.word_mode && info.text && !self.non_shift_modifier() {
             for modifier in self.active_modifiers() {
                 if let Some(kind) = modifier.modifier {
                     self.used.insert(kind);
@@ -122,6 +124,7 @@ impl History {
             return;
         }
         if opts.word_mode && key == Key::Space {
+            self.word_open = false;
             return;
         }
         self.push_current(key, now, opts);
@@ -152,6 +155,7 @@ impl History {
     }
 
     fn push_current(&mut self, key: Key, now: u64, opts: &DisplayOpts) {
+        self.word_open = false;
         let info = describe(key);
         let modifiers = self.active_modifiers();
         let combo = !modifiers.is_empty() && opts.mode != "keys" && info.modifier.is_none();
@@ -187,15 +191,18 @@ impl History {
     }
 
     fn push_word(&mut self, text: String, now: u64, opts: &DisplayOpts) {
-        if let Some(item) = self.items.last_mut() {
-            if item.kind == "word" && now.saturating_sub(item.timestamp) <= WORD_GAP_MS {
-                if let Some(word) = item.word.as_mut() {
-                    word.push_str(&text);
+        if self.word_open {
+            if let Some(item) = self.items.last_mut() {
+                if item.kind == "word" && now.saturating_sub(item.timestamp) <= WORD_GAP_MS {
+                    if let Some(word) = item.word.as_mut() {
+                        word.push_str(&text);
+                    }
+                    item.timestamp = now;
+                    return;
                 }
-                item.timestamp = now;
-                return;
             }
         }
+        self.word_open = true;
         self.next_id += 1;
         self.items.push(HistoryItem {
             id: self.next_id,
